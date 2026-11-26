@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach SemVer.
 
+## [Unreleased]
+
+### Hinzugefügt
+- `spec.md` Abschnitt 13: Entwicklungsverlauf (Chronik, Erkenntnisse, offene Punkte)
+
 ## [0.3.0] – 2026-11-16
 
 Truthahn-Skeet als 2D-Jagdreise mit Etappen und Ballistik; Spezifikation für die Weiterarbeit.

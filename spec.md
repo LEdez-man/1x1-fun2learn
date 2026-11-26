@@ -16,6 +16,7 @@ Einordnung.
 > Konventionen und Vorlage für einen Auftrag) und Abschnitt 11 (Entscheidungen, Abwägungen
 > und Stolpersteine) lesen. Für ein neues Szenario sind außerdem 5.6 und 7.4 verbindlich.
 > Die Kurzfassung für Agenten steht in `AGENTS.md`.
+> Den chronologischen Verlauf der Entwicklung (Schritte, Entscheidungen, Fehler, offene Punkte) fasst Abschnitt 13 zusammen.
 
 ---
 
@@ -629,3 +630,72 @@ neue Details je Etappe: <Liste>.
 Halte die Regeln 7.4.3 ein und weise sie mit einem Test nach tests/visibility.test.js nach.
 Ergänze spec.md (7.x und 11), CHANGELOG.md und README.md. Commit auf einem eigenen Branch.
 ```
+
+## 13 Entwicklungsverlauf (Retrospektive)
+
+Chronik der KI-gestützten Entwicklung vom 15. bis 26.11.2026. Die Abschnitte 11 und 12
+halten Entscheidungen und Regeln fest, dieser Abschnitt den **Ablauf**: was in welcher
+Reihenfolge geschah, was dabei schiefging und was offen blieb. Commit-Kennungen beziehen
+sich auf `main`.
+
+### 13.1 Chronik
+
+| Datum | Schritt | Ergebnis |
+|---|---|---|
+| 15.11. | **Version 0.1**: Kern (Menü, Aufgabenlogik, Lernraster, Auswertung, vier Spielarten, Profile) und zwei 3D-Szenarien mit three.js (Truthahn-Skeet, Schneeballschlacht nach Brueghel). Geplante Szenarien und Erweiterungen als GitHub-Issues 1–13 angelegt. | `ef00546`, Spezifikation v0.1 |
+| 15.11. | Auftraggeber legt Issue 14 an: Ziele der Schneeballschlacht außerhalb des Sichtbereichs und hinter Bäumen. | Issue 14 |
+| 16.11. | **Auftrag Version 0.2**: Eigene Grafiken (`Schneeball-Bruegel.zip`), Umstieg von 3D auf 2D-Mehrebenen mit PixiJS, mehr Leben (Rauch, Schnee, Vögel), Kameraschwenk, Zwischenrunde nach je 5 Aufgaben mit Etappenmarken, Dokumentation für die Übertragung auf andere Szenarien. | – |
+| 16.11. | Bestandsaufnahme: Die ZIP lag zunächst nicht im Ordner (erst nach erneutem Hochladen vorhanden). Das genannte „Issue 7“ war die Familien-Challenge; gemeint waren Issue 14 (Fehler) und Issue 11 (Grafik). | – |
+| 16.11. | PixiJS 8.23 lokal eingebunden, 2D-Engine `engine2d.js` mit Ebenen, Parallaxe, Schwenk, Würfen, Partikeln und SVG-Rasterung. | – |
+| 16.11. | Assets gesichtet und gerendert; `tools/build-snow-wide.py` verbreitert die Ebenen auf 1760 Einheiten, teilt Ebene 02 und entfernt gemalten Rauch, Vögel und Eisläufer. | `layers-wide/` |
+| 16.11. | Szenario `snow.js`: sechs Ebenen, drei Kinderreihen mit automatischer Platzsuche, Rauch, Schnee, Vögel, Eisläufer, Tageszeiten mit Fensterlicht, Schneesturm als Zwischenrunde; `session.js`, `play.js`, HUD und Audio um Etappen ergänzt. | – |
+| 16.11. | Tests mit Playwright; dabei gefundene Fehler behoben (11.3): Kartenrand der Verdeckungskarte, zu knapper Reihenabstand, Fehlwürfe beim Nachschwenken, Naht am Himmel, Bildrate durch unsichtbare Vollbildflächen. | – |
+| 16.11. | **Commit, Push, Issues**: Issue 14 geschlossen, Issue 11 teilweise abgehakt und kommentiert. | `17c7618` |
+| 16.11. | Spezifikation für KI-Weiterarbeit: Abschnitte 11 (Entscheidungen) und 12 (Leitfaden), `AGENTS.md`, `CLAUDE.md`, Tests ins Repository. Pull Request nach `main` gemergt. | `b68673b`, `1b6c684`, PR 17 |
+| 16.11. | **Auftrag Version 0.3**: Etappen und schaltbare Ballistik für den Truthahn-Skeet; Grafik weg vom „klumpigen“ 3D hin zum Stil von Projektor-Jagdspielen; Ideen: Jahreszeiten, Schwarzwald, Uckermark. Die KI sollte 2D gegen verfeinertes 3D abwägen. | – |
+| 16.11. | Empfehlung für 2D mit Begründung (E17), Nachfrage bei Grafiken, Vogelarten und Format; Auftraggeber stimmt zu und lässt Grafiken selbst zeichnen. Das Produkt „Hunter Raid Projector Game Set“ war per Suche nicht auffindbar. | – |
+| 16.11. | Zeichenskript `tools/build-skeet-assets.py` (27 SVG: drei Reviere, Schneefassungen, drei Vogelarten, Flinte); Engine um `shot.ballistics` erweitert; `turkey.js` neu als Jagdreise mit zwölf Stationen; 3D-Engine und three.js entfernt; `tests/skeet.test.js`. | – |
+| 16.11. | Test des Skeet-Szenarios: Pixelvergleich meldete zunächst 1–2 % Verdeckung durch halbtransparente Kanten; auf direkte Messung mit und ohne vordere Ebenen umgestellt (11.3). Danach Commit und Push auf Arbeitszweig und `main`. | `2e17351` |
+| 16.11. | Issue 11 aktualisiert (Truthahn-Teil überholt) und kommentiert. | Issue 11 |
+| 26.11. | Retrospektive als Abschnitt 13 dieser Spezifikation. | – |
+
+### 13.2 Was gut funktionierte
+
+- **Regeln als Code statt als Handarbeit**: Die automatische Platzsuche und der Pixeltest für „sichtbar und unverdeckt“ (7.4.3) lösten Issue 14 grundsätzlich und fanden später echte Fehler, die bei Sichtprüfung der Bildschirmfotos nicht aufgefallen waren (Reihenabstand nur bei 1280 × 720).
+- **Grafiken per Skript**: reproduzierbar, ein Parameter ändert alle Reviere, Schneefassungen passen deckungsgleich.
+- **Entscheidungsprotokoll mitführen** (Abschnitt 11): Bei der Umstellung des Truthahn-Szenarios mussten Begründungen nicht neu hergeleitet werden.
+- **Test im Repository**: Der Rundentest lief nach jedem größeren Umbau erneut und hielt die Etappenzählung (5, 10, 15 … Lösungen) stabil.
+
+### 13.3 Was schwierig war
+
+- **Software-Rendering**: Die Echtzeitschleife schafft nur 1–7 Bilder/s; Tests mussten die Engine von Hand takten, Bildschirmfotos liefen anfangs in Zeitüberschreitungen. Aussagen zu Bildrate und Spielgefühl sind damit nicht möglich.
+- **Messgenauigkeit des Verdeckungstests**: Schwellenwerte wurden zweimal nachjustiert, bis die Ursache feststand. Regel für künftige Tests: Verdeckung direkt messen (mit und ohne vordere Ebenen), nicht die Schwelle anheben.
+- **Fehlende Stilvorlage**: „Hunter Raid“ konnte nicht verifiziert werden; die Gestaltung des Truthahn-Szenarios beruht auf einer Annahme.
+- **Fachliche Abweichung vom Auftrag**: Auerhahn und Goldfasan wurden durch jagdbare Arten ersetzt (E22), was der Auftraggeber mittrug.
+- **Arbeitsumgebung**: Ein lokaler Webserver war nicht erlaubt; Dateien werden im Test per Request-Interception ausgeliefert. Mehrere Sitzungsneustarts erforderten, den Stand jeweils aus Git und Spezifikation wiederherzustellen.
+
+### 13.4 Abweichungen vom üblichen Vorgehen
+
+- Der letzte Commit (`2e17351`) wurde auf ausdrücklichen Wunsch des Auftraggebers **ohne Pull Request direkt nach `main`** gepusht; PR 17 betraf nur den Stand davor.
+- Commit-Autor ist ab Version 0.2 `ledezman` (Wunsch des Auftraggebers); der erste Commit trägt noch den Autor „Claude“. Der Merge-Commit von PR 17 trägt den Namen des verknüpften GitHub-Kontos.
+- Modellnamen stehen bewusst nicht im Repository, nur „KI-gestützt“.
+
+### 13.5 Stand und offene Punkte
+
+Umgesetzt: Kern, zwei 2D-Szenarien mit Etappen, schaltbare Ballistik, Spezifikation mit Bauanleitung und Leitfaden, Browsertests für beide Szenarien.
+
+Offen und nicht geprüft:
+
+- Bildrate und Spielgefühl auf echter Grafikhardware, Tonausgabe (Windgeräusch, Etappensignal).
+- **Spielart 2 (Treffen & tippen) und Game Over** wurden nach dem Umstieg auf 2D nicht erneut automatisiert getestet.
+- Menü, Profil-Export/-Import und Touch-Bedienung; Tests in GitHub Actions (Issues 10, 13).
+- Grafiken des Truthahn-Skeet sind Platzhalter im Skriptstil, Abgleich mit der Stilvorlage (Issue 11).
+- Aufgabenfeld unten mittig kann in der Schneeballschlacht Beine vorderer Kinder überdecken (9.2).
+- Fünf geplante Szenarien (Issues 1–5) und die Erweiterungen aus 9.2 (Issues 6–9, 12).
+
+### 13.6 Nächste Schritte (Empfehlung)
+
+1. Auf echter Hardware starten und Bildrate, Ton, Spielgefühl prüfen; Spielart 2 beider Szenarien von Hand und im Test absichern.
+2. Eigene Grafiken für den Truthahn-Skeet liefern oder die Stilvorlage benennen (Dateinamen und Maße: `assets/vogel-skeet/README.md`).
+3. Ruhigen Modus (Issue 12) bauen, bevor das Spiel Kindern mit ADHS vorgelegt wird; Wirkung von Sturm und Nebel am Kind beobachten.
+4. Nächstes Szenario nach Abschnitt 12.4 beauftragen (Vorschlag: Ballon-Zwille oder Fischteich, da beide ohne Cockpit-Perspektive auskommen).
